@@ -1,0 +1,130 @@
+---
+title: "Self-Improving Software Factories"
+date: 2026-12-24
+description: "Coding agents can write the code. The harder work is the line around them, and making each repeated mistake change that line for good."
+summary: "How a software factory built on coding agents can get better over time: rules paired with checks, human approval at the start, and a retro loop that turns repeated failures into tested fixes."
+image: "/opengraph-image"
+author:
+    name: "Brett Dorrans"
+    url: "https://lapidist.net"
+tags:
+    - ai
+    - agents
+    - engineering
+    - automation
+    - governance
+---
+
+## Writing the code is the cheap part now
+
+A coding agent will take a well-written story, cut a branch, write the change and its tests, and open a pull request. Most of the time the result is fine. Some of the time it is wrong in a way that looks exactly like fine, and nobody can afford to read every line to find out which.
+
+That makes the interesting question one about the system around the agent. How do you know a change is right without a person checking it by hand? Engineers have been answering versions of that question for years with linters, CI pipelines, design systems and code review. A software factory is what you get when you push those answers far enough that an agent can take work from a plan to a merged pull request, and only stop for a person when it has to.
+
+The idea I want to dig into is the one that makes such a factory worth having over time. When it gets something wrong twice, the fix should go into the factory, so the third attempt can't fail the same way.
+
+## The line around the agent
+
+When people picture a factory they tend to picture the machines. What actually decides the quality of the output is the line: the order of the stations, the inspections between them, the rules for stopping, and who is allowed to decide what.
+
+In a software factory the agent is the machine. A typical line looks like this:
+
+1. A plan says what to build and why. A person approves it.
+2. The plan is broken into stories, each one pull request in one repo, each with acceptance criteria a reviewer could mark true or false. A person approves the set.
+3. An agent works each story in its own worktree, runs the checks and opens a draft pull request.
+4. The pull request is watched until CI passes, review threads are answered and every rule holds.
+5. It merges.
+
+The two approvals come early on purpose. Reading a plan takes ten minutes, while reading forty pull requests built on a bad plan takes a week and ends with most of them thrown away. A person's judgement is worth the most before any code exists, so that is where the line spends it. After the approvals the work runs on its own until something needs a decision, such as a disagreement in a review thread or a pipeline that keeps failing.
+
+## Guides and sensors
+
+Everything in the line falls into one of two groups.
+
+Guides steer the agent before it acts. They are the instructions for each stage, the templates for plans and stories, and the written rules. They are cheap to write and easy to change, and an agent will follow them most of the time.
+
+Sensors check what the agent did. A sensor might be a deterministic check over the diff, a hook that refuses a command before it runs, or a reviewer agent that reads the change with a fresh context. They take more effort to build, and they behave the same way on the five hundredth pull request as on the first.
+
+The rules themselves can be a short list. Comments explain why the code is the way it is, and describe it as it is now rather than how it got there. A change touches only what its story needs. Tests are never weakened or skipped to get a build through. Work isn't reported as done until the build and tests have run and passed. Each rule is paired with a sensor: a mechanical check where the rule can be read from a diff, and a line in the reviewer's brief where it needs judgement.
+
+Anyone who has run a design system will recognise this. Documentation tells people what to do, and a rule that runs on every commit is what keeps the system consistent once the documentation has gone out of date.
+
+Two details matter more than they first appear to.
+
+The first is that a check's message is an instruction. The agent reads the message and does what it says. "Comment contains history" leaves the agent guessing. "Describe the code as it is and put the history in the commit message" tells it exactly what to write, so every message should say what to do instead and which rule it enforces.
+
+The second is that the reviewer shouldn't share the author's context. An agent reviewing its own work in the same session tends to find what it expected to find. A reviewer that starts cold, is told to assume something in the diff is wrong, and has to cite a file and line for every finding behaves very differently. It works best when it checks scope first: does each change serve an acceptance criterion, and does each criterion have a change?
+
+## Each line traces back to a failure
+
+The principle that lets a factory improve itself is that every instruction in the line should exist because of a real failure, and every failure that happens twice should produce an instruction or a check.
+
+This keeps the instructions from filling up with speculative rules nobody needs. It also means a mistake is never fixed only in the pull request where it showed up.
+
+When a failure repeats, a retro does three things. It names the failure in one sentence, from the evidence in the review threads and the diff rather than from memory. It picks the most mechanical fix that will hold: a check if the failure shows up in a diff, a hook rule if it comes from a command, a sharper line in the reviewer's brief if it needed judgement, or a line in the repo's own docs if the agent was missing knowledge. Then it proves the fix works, which is the step most likely to be skipped.
+
+Most failures that come out of this loop turn out to be gaps in the line, and a few kinds come up again and again.
+
+Instructions that contradict the code are the most common. A message names a command that was renamed months ago, or a guide says to rebase where the rest of the system merges. An agent follows text literally, so each contradiction is a trap it will walk into every time. Correcting the text helps. Adding a test that asserts on the exact message stops it drifting again.
+
+Labels can mislead. It is tempting to call a CI failure unrelated when it happens in a file the pull request didn't touch. A real break often looks exactly like that, though, with the failing assertion in the test for a changed function, or a type error in one of its callers. Telling an agent a failure is unrelated tells it to ignore the break. Rerunning the check once, and treating a second failure as the pull request's fault unless the default branch fails the same way, holds up much better.
+
+Approvals can attach to the wrong thing. If a person's sign-off is matched to a document by its file name, a second document saved under the same name can inherit an approval nobody gave it. Approvals need to point at exactly what the person saw, and the line needs to refuse anything that would quietly swap it out.
+
+Code can read correctly and still not run that way. A story that only adds tests assumes the code already does what the story says. Pointing at lines of source doesn't show that, because a dependency can drop a value the code relies on and the source will still look right. Stories that depend on existing behaviour should carry a command that actually ran the code, along with its output.
+
+## A rule that never fires looks like a broken one
+
+The easiest way to fool yourself with automation is to add a check, watch the build go green and assume the check works. From the outside, a check that has never fired can't be told apart from a check that is broken.
+
+Every new check should come with two fixtures: a diff it must reject and a diff it must accept. If it lets the bad one through, it is broken. If it rejects the good one, it is noise, and teams learn very quickly to ignore a noisy tool.
+
+Instructions to an agent deserve the same treatment. A behavioural eval replays a scenario, grades the response, and runs once with the new instruction and once without it. You want to see the agent pass with the instruction and fail without it. If it passes both times, the instruction wasn't needed. If it fails both times, the instruction doesn't work.
+
+Tests are what make it safe to change code, and fixtures and evals do the same job for changes to the factory.
+
+## Fixes go down the line too
+
+There is a shortcut that is hard to resist when building one of these systems. A retro finds the fix, and the agent edits the factory then and there. It is quick and it feels efficient.
+
+It also skips every safeguard the factory exists to provide. There is no plan, no story, no approval and no reviewer, on the part of the system that most needs to be right.
+
+The better pattern is for a retro to end by asking for a plan. The fix becomes a story, and it goes through the same approvals, reviewer and CI as any other work, so the factory's own code answers to the factory's own rules.
+
+That is what self-improving should mean in practice: improving the line is ordinary work that goes down the line, with a person approving it at the start like everything else.
+
+## Measuring what the line misses
+
+A factory can only improve on what it can see, so it should record what it gets wrong.
+
+The most useful number is misses: findings an outside review bot raised after the factory's own reviewer had passed the change. Each miss is something the line could have caught, and a candidate for a new check or a sharper review rule.
+
+Per story, it is worth recording fix rounds, CI rounds, reviewer findings, escalations to a person, and how often the agent reported that the plan was wrong. A story that needed six rounds of fixes says more about the line than about the agent, and a plan that keeps turning out wrong points at the planning stage.
+
+Cost belongs in the record as well. Agents spend tokens, and a run with a budget can stop starting new stories once it is reached, finish what is already open and report what is left.
+
+## Where people stay in the loop
+
+None of this takes people out. The point of the line is to spend their attention where it changes the outcome, and a few boundaries hold that in place.
+
+People approve plans and story sets, and an approval covers what they saw at the time. A plan that grows after approval goes back to them.
+
+The agent doesn't speak for anyone. Tooling usually posts to GitHub as the user, so the agent should act only on threads a bot or that user started. Anything from another person goes to the user, and the agent can draft an answer without posting it.
+
+Merges happen only when the rules say so. An agent can merge its own pull request once CI, the reviewer and every other rule pass, through a single command that checks all of that again first. Any repo can choose to keep merging for a person.
+
+There should always be a way to stop everything at once, a switch that refuses every write the agent tries until someone turns it off.
+
+When a merged change breaks the default branch, the right response is a modest one. Rerun the pipeline once to rule out a flaky job. If it fails again, draft a repair, a small fix when the cause is plain and a revert when it isn't, and send it to a person to approve like any other story. Reverting is often the better choice, because it gets back to a known state and is quick to review.
+
+## Why I care about this
+
+I've written before about having a stroke at 34 and how it changed the way I think about work. One thing I took from it is that good engineering reduces stress by design. You automate the painful parts and make the right thing the easy thing, so the people doing the work carry less in their heads.
+
+A self-improving factory pushes that idea further than anything else I've worked on. Babysitting CI, chasing review threads and catching the same mistake for the fifth time are the jobs it takes over. Because each repeated mistake becomes a check, it gets quieter over time instead of louder. What's left for people is deciding what is worth building and whether the plan for it is right, which was always the part of the job I enjoyed.
+
+## If you are building one
+
+Start by putting your approvals before any code is written, on the plan and on the breakdown, rather than on every pull request. Pair each rule with a sensor, and write each check's message as an instruction the agent can act on. When the same mistake happens twice, fix the line with the most mechanical change that will hold, and prove it with a fixture it must reject and one it must accept. Send changes to the factory through the factory.
+
+Most of this is what good platform and design system teams have always done: write down what you learnt in a form a tool can enforce, so the next person doesn't have to learn it the hard way. These days the next person is often an agent, and it will take a lesson from a failing check far more reliably than from a comment on a pull request.
