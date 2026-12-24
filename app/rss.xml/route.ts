@@ -4,9 +4,9 @@ import { getAllArticles } from "@/lib/articles";
 
 const BASE_URL = "https://lapidist.net";
 const SITE_TITLE =
-    "Brett Dorrans – Lead Frontend Engineer & Design Systems Specialist";
+    "Brett Dorrans – Staff Engineer: AI Tooling, MCP Apps & Generative UI";
 const SITE_DESCRIPTION =
-    "Ship design systems teams love. I help product orgs ship consistent UI faster — with governance, performance and accessibility built in.";
+    "Writing on AI tooling, MCP apps, generative UI, and the frontend platforms and design systems that hold them together.";
 
 export const dynamic = "force-static";
 

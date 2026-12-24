@@ -2,7 +2,7 @@
 
 ## Project overview
 
-Portfolio website for Brett Dorrans (Lapidist), a Lead Frontend Engineer & Design Systems Specialist, live at [lapidist.net](https://lapidist.net). Built with Next.js 16 (App Router, static export), React 19, TypeScript (strict), and pnpm 11.
+Portfolio website for Brett Dorrans (Lapidist), a Staff Engineer working on AI tooling, MCP apps, and generative UI, live at [lapidist.net](https://lapidist.net). Built with Next.js 16 (App Router, static export), React 19, TypeScript (strict), and pnpm 11.
 
 The site is fully static — no API routes, no SSR. Every page is pre-rendered at build time.
 
