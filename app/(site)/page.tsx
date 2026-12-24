@@ -9,7 +9,7 @@ import {
 import styles from "./page.module.scss";
 
 const DESCRIPTION =
-    "I build frontend platforms and the design systems that hold them together. Fifteen years turning sprawling interfaces into systems that stay coherent.";
+    "Staff engineer building AI tooling, MCP apps, and generative UI, backed by fifteen years of frontend platforms and design systems work.";
 
 export const metadata = buildMetadata({
     description: DESCRIPTION,
@@ -62,16 +62,16 @@ export default async function Page() {
                         aria-hidden="true"
                         className={styles.heroAccentLine}
                     />
-                    <p className={styles.heroEyebrow}>
-                        Staff Frontend Engineer
-                    </p>
+                    <p className={styles.heroEyebrow}>Staff Engineer</p>
                     <h1 className={styles.heroHeading}>
-                        I build frontend platforms and the design systems that
-                        hold them together.
+                        I build frontend platforms for AI products, and the
+                        design systems that hold them together.
                     </h1>
                     <p className={styles.heroIntro}>
-                        Fifteen years turning sprawling interfaces into systems
-                        that stay coherent as teams and products grow.
+                        Today that means AI tooling, MCP apps, and generative
+                        UI. Fifteen years of design systems work taught me how
+                        to keep an interface coherent, even when a model is the
+                        one assembling it.
                     </p>
                 </div>
             </section>
@@ -81,7 +81,7 @@ export default async function Page() {
                 <div data-reveal className={styles.nowGrid}>
                     <h2 className={styles.nowLabel}>Now</h2>
                     <p className={styles.nowText}>
-                        I&apos;m currently Staff Frontend Engineer at{" "}
+                        I&apos;m currently a Staff Engineer at{" "}
                         <a
                             href="https://codat.io/"
                             target="_blank"
@@ -90,10 +90,10 @@ export default async function Page() {
                         >
                             Codat
                         </a>
-                        , leading frontend architecture across a multi-framework
-                        fintech platform. Alongside it I maintain Lapidist, an
-                        open-source toolchain for design tokens, and write about
-                        the craft of building interfaces that don&apos;t rot.
+                        , working on AI tooling, MCP apps, and generative UI.
+                        Alongside it I maintain Lapidist, an open-source
+                        toolchain for design tokens, and write about the craft
+                        of building interfaces that don&apos;t rot.
                     </p>
                 </div>
             </section>

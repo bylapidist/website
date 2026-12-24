@@ -40,12 +40,15 @@ const METADATA = {
     name: "Brett Dorrans",
     brand: "Lapidist",
     lang: "en-GB",
-    title: "Staff Frontend Engineer & Design Systems Specialist | Remote UK",
+    title: "Staff Engineer: AI Tooling, MCP Apps & Generative UI | Remote UK",
     description:
-        "I build frontend platforms and the design systems that hold them together. Fifteen years turning sprawling interfaces into systems that stay coherent.",
+        "Staff engineer building AI tooling, MCP apps, and generative UI, backed by fifteen years of frontend platforms and design systems work.",
     keywords: [
-        "Staff Frontend Engineer",
-        "Design Systems Specialist",
+        "Staff Engineer",
+        "AI Tooling",
+        "MCP Apps",
+        "Generative UI",
+        "Design Systems",
         "UK Remote",
     ],
     images: {
