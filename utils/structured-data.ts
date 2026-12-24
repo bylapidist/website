@@ -11,7 +11,7 @@ const PERSON = {
     "@id": `${BASE}#person`,
     name: "Brett Dorrans",
     url: `${BASE}/`,
-    jobTitle: "Lead Frontend Engineer",
+    jobTitle: "Staff Engineer",
     image: `${BASE}/opengraph-image`,
     contactPoint: {
         "@type": "ContactPoint",
@@ -20,6 +20,9 @@ const PERSON = {
     },
     address: ADDRESS,
     knowsAbout: [
+        "AI tooling",
+        "Model Context Protocol",
+        "generative UI",
         "frontend",
         "design systems",
         "accessibility",
