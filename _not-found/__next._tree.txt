@@ -4,4 +4,4 @@
 :HL["/opengraph-image","image"]
 2:[["children",{"s":"__PAGE__","h":160}]]
 1:[["children",{"s":"/_not-found","h":96,"c":"$Q2"}]]
-0:{"b":"0DbwKR4tcPAHIy9Huo3RV","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
+0:{"b":"Ey1boqiM-mvnu329Iy37a","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
