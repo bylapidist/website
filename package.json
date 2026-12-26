@@ -97,5 +97,5 @@
         "vite": "8.4.6",
         "vitest": "4.1.12"
     },
-    "packageManager": "pnpm@11.28.13"
+    "packageManager": "pnpm@11.29.1"
 }
